@@ -32,6 +32,32 @@ let appState = {
   draft: '',
 };
 
+let shouldStickToBottom = true;
+let lastRenderSignature = '';
+
+function scrollMessagesToBottom(force) {
+  if (!messages) {
+    return;
+  }
+  const nearBottom = messages.scrollHeight - messages.scrollTop - messages.clientHeight < 80;
+  if (!force && !appState.running && !shouldStickToBottom && !nearBottom) {
+    return;
+  }
+
+  const scroll = () => {
+    messages.scrollTop = messages.scrollHeight;
+    const lastCard = messages.lastElementChild;
+    if (lastCard) {
+      lastCard.scrollIntoView({ block: 'end' });
+    }
+  };
+
+  requestAnimationFrame(() => {
+    scroll();
+    requestAnimationFrame(scroll);
+  });
+}
+
 
 if (persistedState && typeof persistedState.sidebarCollapsed === 'boolean') {
   appState.sidebarCollapsed = persistedState.sidebarCollapsed;
@@ -259,6 +285,16 @@ function renderRunSummary(summary) {
 
 function renderMessages() {
   const wasNearBottom = messages.scrollHeight - messages.scrollTop - messages.clientHeight < 80;
+  const signature = JSON.stringify(
+    (appState.messages || []).map((item) => ({
+      id: item.id,
+      textLength: String(item.text || '').length,
+      status: item.status || '',
+      timelineLength: Array.isArray(item.timeline) ? item.timeline.length : 0,
+    }))
+  );
+  const changed = signature !== lastRenderSignature;
+  lastRenderSignature = signature;
   messages.innerHTML = '';
   for (const message of appState.messages) {
     const card = document.createElement('div');
@@ -360,12 +396,16 @@ function renderMessages() {
 
     messages.appendChild(card);
   }
-  if (wasNearBottom || appState.running) {
-    requestAnimationFrame(() => {
-      messages.scrollTop = messages.scrollHeight;
-    });
+
+  const shouldAutoScroll = appState.running || shouldStickToBottom || wasNearBottom;
+  if (changed && shouldAutoScroll) {
+    scrollMessagesToBottom(false);
   }
 }
+
+messages.addEventListener('scroll', () => {
+  shouldStickToBottom = messages.scrollHeight - messages.scrollTop - messages.clientHeight < 80;
+});
 
 toggleSidebar.addEventListener('click', () => {
   setSidebarCollapsed(!appState.sidebarCollapsed);
@@ -460,6 +500,8 @@ window.addEventListener('message', (event) => {
     };
     render();
     if (sessionChanged) {
+      shouldStickToBottom = true;
+      scrollMessagesToBottom(true);
       applyDraftToPrompt(true);
     }
     if (!prompt.value && appState.draft) {

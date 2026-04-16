@@ -1046,6 +1046,7 @@ function getHtml(webview, extensionUri) {
       display: grid;
       grid-template-rows: auto 1fr auto;
       min-width: 0;
+      min-height: 0;
     }
     .topbar, .toolbar, .input, .sidebar-header, .session-list {
       padding: 10px 12px;
@@ -1133,6 +1134,7 @@ function getHtml(webview, extensionUri) {
       display: flex;
       flex-direction: column;
       gap: 12px;
+      min-height: 0;
     }
     .card {
       border: 1px solid var(--vscode-panel-border);
