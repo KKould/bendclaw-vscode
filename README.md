@@ -45,3 +45,10 @@ npx @vscode/vsce package
 ```bash
 code --install-extension bendclaw-vscode-0.0.1.vsix --force
 ```
+
+## Notes
+
+- Uses `bendclaw -p ... --output-format stream-json`
+- Session history and drafts are persisted by the extension host
+- Patch actions are focused on lightweight review/apply/rollback flow
+- Implementation intentionally stays framework-free and small
