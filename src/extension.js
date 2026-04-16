@@ -4,20 +4,20 @@ const fs = require('fs');
 const path = require('path');
 
 function activate(context) {
-  const provider = new BendclawViewProvider(context);
+  const provider = new EvotViewProvider(context);
 
   context.subscriptions.push(
-    vscode.window.registerWebviewViewProvider('bendclaw.chatView', provider)
+    vscode.window.registerWebviewViewProvider('evot.chatView', provider)
   );
 
   context.subscriptions.push(
-    vscode.commands.registerCommand('bendclaw.focusChat', async () => {
-      await vscode.commands.executeCommand('workbench.view.extension.bendclaw');
+    vscode.commands.registerCommand('evot.focusChat', async () => {
+      await vscode.commands.executeCommand('workbench.view.extension.evot');
     })
   );
 }
 
-class BendclawViewProvider {
+class EvotViewProvider {
   constructor(context) {
     this.context = context;
     this.view = undefined;
@@ -77,7 +77,7 @@ class BendclawViewProvider {
         this.deleteSession(message.sessionId || '');
       }
       if (message.type === 'setModel') {
-        await vscode.workspace.getConfiguration('bendclaw').update(
+        await vscode.workspace.getConfiguration('evot').update(
           'model',
           String(message.model || ''),
           vscode.ConfigurationTarget.Global
@@ -122,8 +122,8 @@ class BendclawViewProvider {
     }
 
     const workspaceFolder = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
-    const binaryPath = vscode.workspace.getConfiguration('bendclaw').get('binaryPath', 'bendclaw');
-    const model = vscode.workspace.getConfiguration('bendclaw').get('model', '');
+    const binaryPath = vscode.workspace.getConfiguration('evot').get('binaryPath', 'evot');
+    const model = vscode.workspace.getConfiguration('evot').get('model', '');
 
     if (this.currentChild) {
       this.stopPrompt();
@@ -536,7 +536,7 @@ class BendclawViewProvider {
         activeSessionId: this.state.activeSessionId,
         draft: this.getDraft(this.state.activeSessionId),
         messages: session ? session.messages : [],
-        model: vscode.workspace.getConfiguration('bendclaw').get('model', ''),
+        model: vscode.workspace.getConfiguration('evot').get('model', ''),
         editorContext: this.getEditorContext(),
         attachments: normalizeAttachments(this.state.attachments, this.getEditorContext()).map((item) => ({
           id: item.id,
@@ -989,12 +989,6 @@ function shortPath(value) {
   return parts.slice(-2).join('/');
 }
 
-function shortPath(value) {
-  const normalized = String(value || '').replace(/\\/g, '/');
-  const parts = normalized.split('/').filter(Boolean);
-  return parts.slice(-2).join('/');
-}
-
 function formatRelativeTime(value) {
   const diff = Math.max(0, Date.now() - Number(value || 0));
   const minute = 60 * 1000;
@@ -1020,7 +1014,7 @@ function getHtml(webview, extensionUri) {
   <meta charset="UTF-8" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src ${webview.cspSource};" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bendclaw</title>
+  <title>Evot</title>
   <style>
     :root { color-scheme: light dark; }
     body {
@@ -1301,7 +1295,7 @@ function getHtml(webview, extensionUri) {
       <div class="topbar">
         <div class="row">
           <button id="toggleSidebar" class="subtle">Hide Chats</button>
-          <div class="title">Bendclaw Agent</div>
+          <div class="title">Evot Agent</div>
         </div>
         <div class="row">
           <button id="renameSession" class="subtle">Rename</button>
@@ -1334,7 +1328,7 @@ function getHtml(webview, extensionUri) {
           <button id="addOpenFilesAttachment" class="subtle">+ Open files</button>
         </div>
         <div id="attachmentBar" class="attachment-bar"></div>
-        <textarea id="prompt" placeholder="Ask Bendclaw..."></textarea>
+        <textarea id="prompt" placeholder="Ask Evot..."></textarea>
         <div class="row">
           <div class="spacer"></div>
           <button id="stop" class="secondary">Stop</button>

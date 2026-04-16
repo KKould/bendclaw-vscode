@@ -1,61 +1,61 @@
 {
-  "name": "bendclaw-vscode",
-  "displayName": "Bendclaw",
-  "description": "Codex-style Bendclaw agent sidebar for VS Code",
-  "version": "0.0.1",
+  "name": "evot-vscode",
+  "displayName": "Evot",
+  "description": "Codex-style Evot agent sidebar for VS Code",
+  "version": "0.1.0",
   "publisher": "KKould",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/KKould/bendclaw-vscode"
+    "url": "https://github.com/KKould/evot-vscode"
   },
-  "icon": "media/bendclaw.png",
+  "icon": "media/evot.png",
   "engines": {
     "vscode": "^1.90.0"
   },
   "categories": ["Other"],
   "activationEvents": [
-    "onView:bendclaw.chatView",
-    "onCommand:bendclaw.focusChat"
+    "onView:evot.chatView",
+    "onCommand:evot.focusChat"
   ],
   "main": "./src/extension.js",
   "contributes": {
     "viewsContainers": {
       "activitybar": [
         {
-          "id": "bendclaw",
-          "title": "Bendclaw",
-          "icon": "media/bendclaw.svg"
+          "id": "evot",
+          "title": "Evot",
+          "icon": "media/evot.svg"
         }
       ]
     },
     "views": {
-      "bendclaw": [
+      "evot": [
         {
           "type": "webview",
-          "id": "bendclaw.chatView",
+          "id": "evot.chatView",
           "name": "Agent"
         }
       ]
     },
     "commands": [
       {
-        "command": "bendclaw.focusChat",
-        "title": "Bendclaw: Focus Chat"
+        "command": "evot.focusChat",
+        "title": "Evot: Focus Chat"
       }
     ],
     "configuration": {
-      "title": "Bendclaw",
+      "title": "Evot",
       "properties": {
-        "bendclaw.binaryPath": {
+        "evot.binaryPath": {
           "type": "string",
-          "default": "bendclaw",
-          "description": "Path to the bendclaw binary."
+          "default": "evot",
+          "description": "Path to the evot binary."
         },
-        "bendclaw.model": {
+        "evot.model": {
           "type": "string",
           "default": "",
-          "description": "Optional model override passed to bendclaw --model."
+          "description": "Optional model override passed to evot --model."
         }
       }
     }

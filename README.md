@@ -1,6 +1,6 @@
-# Bendclaw VS Code Extension
+# Evot VS Code Extension
 
-A lightweight VS Code sidebar extension for chatting with the local `bendclaw` CLI in a Codex-style agent panel.
+A lightweight VS Code sidebar extension for chatting with the local `evot` CLI in a Codex-style agent panel.
 
 ## Features
 
@@ -18,20 +18,19 @@ A lightweight VS Code sidebar extension for chatting with the local `bendclaw` C
 ## Requirements
 
 - VS Code 1.90+
-- `bendclaw` available in `PATH`, or configure `bendclaw.binaryPath`
+- `evot` available in `PATH`, or configure `evot.binaryPath`
 
 ## Extension Settings
 
 This extension contributes:
 
-- `bendclaw.binaryPath`: path to the `bendclaw` executable
-- `bendclaw.model`: optional default model override
-
+- `evot.binaryPath`: path to the `evot` executable
+- `evot.model`: optional default model override
 ## Run locally
 
 1. Open this repository in VS Code.
 2. Press `F5` to launch an Extension Development Host.
-3. Open the **Bendclaw** view from the activity bar.
+3. Open the **Evot** view from the activity bar.
 4. Start chatting.
 
 ## Package locally
@@ -43,12 +42,12 @@ npx @vscode/vsce package
 ## Install locally
 
 ```bash
-code --install-extension bendclaw-vscode-0.0.1.vsix --force
+code --install-extension evot-vscode-0.1.0.vsix --force
 ```
 
 ## Notes
 
-- Uses `bendclaw -p ... --output-format stream-json`
+- Uses `evot -p ... --output-format stream-json`
 - Session history and drafts are persisted by the extension host
 - Patch actions are focused on lightweight review/apply/rollback flow
 - Implementation intentionally stays framework-free and small

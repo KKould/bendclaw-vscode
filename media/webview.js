@@ -266,7 +266,7 @@ function renderMessages() {
 
     const header = document.createElement('div');
     header.className = 'card-header';
-    header.innerHTML = '<span>' + (message.role === 'user' ? 'You' : 'Bendclaw') + '</span>';
+    header.innerHTML = '<span>' + (message.role === 'user' ? 'You' : 'Evot') + '</span>';
     card.appendChild(header);
 
     const body = document.createElement('div');
