@@ -93,6 +93,9 @@ class EvotViewProvider {
       if (message.type === 'addAttachment') {
         this.addAttachment(message.kind || '');
       }
+      if (message.type === 'removeAttachment') {
+        this.removeAttachment(message.id || '');
+      }
       if (message.type === 'saveDraft') {
         this.saveDraft(message.sessionId || '', message.draft || '');
         return;
@@ -158,6 +161,9 @@ class EvotViewProvider {
       runSummary: null,
       patchMeta: null,
       timeline: [],
+      llmCallCount: 0,
+      toolCallCount: 0,
+      lastLlmModel: '',
     };
     this.appendMessage(session.id, this.currentAssistantMessage);
     this.syncState();
@@ -293,10 +299,15 @@ class EvotViewProvider {
         break;
       }
       case 'llm_call_started': {
-        this.addAssistantTimeline('llm', payload.model || 'llm');
+        this.handleLlmCallStarted(payload);
+        break;
+      }
+      case 'llm_call_completed': {
+        this.handleLlmCallCompleted(payload);
         break;
       }
       case 'tool_started': {
+        this.incrementAssistantCounter('toolCallCount');
         this.pushAssistantStatus(summarizeToolStatus(payload.tool_name, payload.args, payload.preview_command));
         this.addAssistantTimeline('tool', summarizeToolTimeline(payload.tool_name, payload.args, payload.preview_command));
         break;
@@ -371,12 +382,8 @@ class EvotViewProvider {
       outputTokens: Number(payload.usage && payload.usage.output || 0),
       totalTokens: Number(payload.usage && payload.usage.total || 0)
         || (Number(payload.usage && payload.usage.input || 0) + Number(payload.usage && payload.usage.output || 0)),
-      llmCallCount: Array.isArray(this.currentAssistantMessage.timeline)
-        ? this.currentAssistantMessage.timeline.filter((item) => item.kind === 'llm').length
-        : 0,
-      toolCallCount: Array.isArray(this.currentAssistantMessage.timeline)
-        ? this.currentAssistantMessage.timeline.filter((item) => item.kind === 'tool').length
-        : 0,
+      llmCallCount: Number(this.currentAssistantMessage.llmCallCount || 0),
+      toolCallCount: Number(this.currentAssistantMessage.toolCallCount || 0),
       tools: summarizeTools(this.currentAssistantMessage.timeline),
       contextUsage: null,
     };
@@ -394,6 +401,73 @@ class EvotViewProvider {
     this.currentAssistantMessage.timeline.push({ kind, text: String(text || '') });
     this.currentAssistantMessage.timeline = this.currentAssistantMessage.timeline.slice(-12);
     this.updateMessage(this.currentAssistantMessage);
+  }
+
+  updateLastAssistantTimeline(kind, text, predicate) {
+    if (!this.currentAssistantMessage || !Array.isArray(this.currentAssistantMessage.timeline)) {
+      return false;
+    }
+    const index = this.currentAssistantMessage.timeline.length - 1;
+    const current = this.currentAssistantMessage.timeline[index];
+    if (!current || current.kind !== kind) {
+      return false;
+    }
+    if (predicate && !predicate(current)) {
+      return false;
+    }
+    this.currentAssistantMessage.timeline[index] = {
+      ...current,
+      text: String(text || ''),
+    };
+    this.updateMessage(this.currentAssistantMessage);
+    return true;
+  }
+
+  incrementAssistantCounter(key) {
+    if (!this.currentAssistantMessage) {
+      return;
+    }
+    const currentValue = Number(this.currentAssistantMessage[key] || 0);
+    this.currentAssistantMessage[key] = currentValue + 1;
+  }
+
+  handleLlmCallStarted(payload) {
+    if (!this.currentAssistantMessage) {
+      return;
+    }
+    const model = String(payload.model || this.currentAssistantMessage.lastLlmModel || 'llm');
+    const attempt = Number(payload.attempt || 0);
+    this.incrementAssistantCounter('llmCallCount');
+    this.currentAssistantMessage.lastLlmModel = model;
+    this.pushAssistantStatus(attempt > 0 ? `Retrying ${model}` : `Calling ${model}`);
+    const timelineText = formatLlmTimeline(model, attempt);
+    const replaced = this.updateLastAssistantTimeline(
+      'llm',
+      timelineText,
+      (item) => String(item.model || '') === model
+    );
+    if (!replaced) {
+      this.addAssistantTimeline('llm', timelineText);
+      const index = this.currentAssistantMessage.timeline.length - 1;
+      this.currentAssistantMessage.timeline[index] = {
+        ...this.currentAssistantMessage.timeline[index],
+        model,
+      };
+      this.updateMessage(this.currentAssistantMessage);
+    }
+  }
+
+  handleLlmCallCompleted(payload) {
+    if (!this.currentAssistantMessage) {
+      return;
+    }
+    const errorText = summarizeLlmError(payload.error);
+    if (!errorText) {
+      return;
+    }
+    const model = String(this.currentAssistantMessage.lastLlmModel || 'llm');
+    this.pushAssistantStatus(errorText);
+    this.addAssistantTimeline('llm_error', `${model} · ${errorText}`);
   }
 
   finishAssistantMessage() {
@@ -728,6 +802,29 @@ function summarizeToolStatus(toolName, args, previewCommand) {
     return 'Listing files';
   }
   return 'Using ' + name;
+}
+
+function formatLlmTimeline(model, attempt) {
+  const name = String(model || 'llm');
+  const retry = Number(attempt || 0);
+  if (retry > 0) {
+    return `${name} · retry ${retry}`;
+  }
+  return name;
+}
+
+function summarizeLlmError(error) {
+  const raw = String(error || '').trim();
+  if (!raw) {
+    return '';
+  }
+  const firstLine = raw
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .find(Boolean) || raw;
+  const withoutMarkup = firstLine.split('<')[0].trim();
+  const compact = withoutMarkup.replace(/\s+/g, ' ');
+  return truncate(compact || 'Model request failed', 120);
 }
 
 function summarizeToolTimeline(toolName, args, previewCommand) {
