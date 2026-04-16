@@ -1,0 +1,63 @@
+{
+  "name": "bendclaw-vscode",
+  "displayName": "Bendclaw",
+  "description": "Codex-style Bendclaw agent sidebar for VS Code",
+  "version": "0.0.1",
+  "publisher": "local",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kould/bendclaw-vscode"
+  },
+  "icon": "media/bendclaw.png",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": ["Other"],
+  "activationEvents": [
+    "onView:bendclaw.chatView",
+    "onCommand:bendclaw.focusChat"
+  ],
+  "main": "./src/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "bendclaw",
+          "title": "Bendclaw",
+          "icon": "media/bendclaw.svg"
+        }
+      ]
+    },
+    "views": {
+      "bendclaw": [
+        {
+          "type": "webview",
+          "id": "bendclaw.chatView",
+          "name": "Agent"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "bendclaw.focusChat",
+        "title": "Bendclaw: Focus Chat"
+      }
+    ],
+    "configuration": {
+      "title": "Bendclaw",
+      "properties": {
+        "bendclaw.binaryPath": {
+          "type": "string",
+          "default": "bendclaw",
+          "description": "Path to the bendclaw binary."
+        },
+        "bendclaw.model": {
+          "type": "string",
+          "default": "",
+          "description": "Optional model override passed to bendclaw --model."
+        }
+      }
+    }
+  }
+}
